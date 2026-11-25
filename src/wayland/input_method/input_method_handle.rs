@@ -124,6 +124,18 @@ impl InputMethodHandle {
         keyboard.grab.as_ref()?.client()
     }
 
+    /// The cursor rectangle of the last `zwp_text_input_v3.commit` that carried one,
+    /// in the coordinates of the surface that text-input belongs to.
+    ///
+    /// It is kept whether or not an input method or an input popup surface exists, so
+    /// a compositor that acts as the input method itself (see
+    /// `TextInputHandle::set_compositor_input_method`) can place its own UI by the
+    /// text cursor. It stays as it was across focus changes and starts as an empty
+    /// rectangle at the origin, so the caller decides whether it still applies.
+    pub fn text_input_rectangle(&self) -> Rectangle<i32, Logical> {
+        self.inner.lock().unwrap().popup_handle.rectangle
+    }
+
     pub(crate) fn set_text_input_rectangle<D: SeatHandler + 'static>(
         &self,
         state: &mut D,
