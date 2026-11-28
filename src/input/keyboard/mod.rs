@@ -1178,6 +1178,20 @@ impl<D: SeatHandler + 'static> KeyboardHandle<D> {
         self.forward(data, keycode, state, serial, time, mods_changed, false);
     }
 
+    /// Clear a key from the set sent to the next focused client without
+    /// forwarding an event or changing focus, grabs, or XKB state.
+    ///
+    /// Use this when a release for a key previously sent to a client is
+    /// intentionally swallowed by the compositor.
+    pub fn clear_forwarded_pressed_key(&self, keycode: Keycode) {
+        self.arc
+            .internal
+            .lock()
+            .unwrap()
+            .forwarded_pressed_keys
+            .remove(&keycode);
+    }
+
     /// Forward a key event to the focused client, bypassing the active grab, if any.
     ///
     /// This can be used by compositors to prevent infinite loops when a client
